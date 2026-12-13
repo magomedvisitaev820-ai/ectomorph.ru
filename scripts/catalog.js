@@ -127,3 +127,40 @@ grid.addEventListener("click", function (event) {
     });
   });
 })();
+
+
+/* ==========================================================================
+   Почему мы: белое пятно света за курсором.
+   Работает только с мышью, на сенсорных экранах ничего не происходит.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  var grid = document.querySelector('.why__grid');
+  if (!grid) return;
+
+  /* Ставит свет в точку курсора, но не дальше границы карточки.
+     Класс --lit оставляет свет включённым там, где мышь покинула карточку. */
+  function setGlow(card, clientX, clientY) {
+    var rect = card.getBoundingClientRect();
+    var x = Math.min(Math.max(clientX - rect.left, 0), rect.width);
+    var y = Math.min(Math.max(clientY - rect.top, 0), rect.height);
+    card.style.setProperty('--mx', x + 'px');
+    card.style.setProperty('--my', y + 'px');
+    card.classList.add('feature-card--lit');
+  }
+
+  grid.addEventListener('pointermove', function (event) {
+    if (event.pointerType !== 'mouse') return;
+    var card = event.target.closest('.feature-card');
+    if (card) setGlow(card, event.clientX, event.clientY);
+  });
+
+  grid.addEventListener('pointerout', function (event) {
+    if (event.pointerType !== 'mouse') return;
+    var card = event.target.closest('.feature-card');
+    if (!card || card.contains(event.relatedTarget)) return;
+    setGlow(card, event.clientX, event.clientY);
+  });
+})();
