@@ -1,0 +1,264 @@
+/* ==========================================================================
+   Footer
+   Состояния выставляет scripts/footer.js:
+   footer--armed   скрывает элементы до появления (только если JS работает)
+   footer--visible запускает анимацию, когда футер виден на экране
+   ========================================================================== */
+
+.footer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: min(100vh, 780px);
+  overflow: clip;
+}
+
+/* Мягкое свечение за логотипом. closest-side: градиент плавно доходит до нуля
+   у границ блока, поэтому резких краёв нет */
+.footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 0;
+  width: min(1300px, 150%);
+  height: 100%;
+  background: radial-gradient(
+    closest-side ellipse at 50% 38%,
+    rgba(91, 134, 255, 0.3),
+    rgba(40, 86, 255, 0.11) 45%,
+    transparent 100%
+  );
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.footer__cta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 96px;
+  padding-bottom: 72px;
+  text-align: center;
+}
+
+/* ----- Логотип ---------------------------------------------------------- */
+
+.footer__logo {
+  width: clamp(170px, 26vw, 330px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 32px rgba(75, 123, 255, 0.6));
+}
+
+/* Цвета как у логотипа в шапке: синий и белый */
+.footer__logo-shape {
+  fill: #4b7bff;
+}
+
+.footer__logo-shape--accent {
+  fill: #ffffff;
+}
+
+/* ----- Текст и кнопка --------------------------------------------------- */
+
+.footer__title {
+  margin-top: 32px;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 6vw, 80px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-shadow: 0 0 40px rgba(170, 200, 255, 0.35);
+}
+
+.footer__text {
+  max-width: 420px;
+  margin-top: 20px;
+  color: var(--color-text-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.footer__button {
+  margin-top: 32px;
+  box-shadow: 0 0 40px rgba(170, 200, 255, 0.25);
+}
+
+.footer__handle {
+  margin-top: 20px;
+  color: var(--color-text-faint);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+/* ----- Нижняя полоса ---------------------------------------------------- */
+
+.footer__bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding-top: 24px;
+  padding-bottom: 28px;
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.footer__copy {
+  color: var(--color-text-faint);
+  font-size: 13px;
+}
+
+.footer__nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  list-style: none;
+}
+
+.footer__nav-link {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer__nav-link:hover,
+.footer__nav-link:focus-visible {
+  color: var(--color-text);
+}
+
+/* ==========================================================================
+   Анимация появления
+   Логотип проявляется косой «кистью» слева направо: маска, размытие и
+   лёгкий подъём. Остальное плавно поднимается по очереди (--delay).
+   ========================================================================== */
+
+/* До появления: скрыто (только когда JS подключён и добавил footer--armed) */
+.footer--armed .footer__logo {
+  opacity: 0;
+}
+
+.footer--armed .footer__reveal {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* Появление.
+   Заливка backwards: после анимации маска снимается, иначе она
+   обрезает свечение логотипа в прямоугольник. */
+.footer--visible .footer__logo {
+  opacity: 1;
+  animation: logo-reveal 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.footer--visible .footer__logo-shape--accent {
+  animation: logo-accent 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
+}
+
+.footer--visible .footer__reveal {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s ease var(--delay, 0s),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0s);
+}
+
+@keyframes logo-reveal {
+  from {
+    opacity: 0;
+    filter: blur(14px) drop-shadow(0 0 0 rgba(75, 123, 255, 0));
+    transform: translateY(24px) scale(0.96);
+    -webkit-mask-image: linear-gradient(100deg, #000 35%, transparent 65%);
+    mask-image: linear-gradient(100deg, #000 35%, transparent 65%);
+    -webkit-mask-size: 300% 100%;
+    mask-size: 300% 100%;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0) drop-shadow(0 0 32px rgba(75, 123, 255, 0.6));
+    transform: none;
+    -webkit-mask-image: linear-gradient(100deg, #000 35%, transparent 65%);
+    mask-image: linear-gradient(100deg, #000 35%, transparent 65%);
+    -webkit-mask-size: 300% 100%;
+    mask-size: 300% 100%;
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+/* Вторая полоса въезжает справа с небольшим сдвигом */
+@keyframes logo-accent {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ----- Планшеты и телефоны ---------------------------------------------- */
+
+@media (max-width: 900px) {
+  .footer {
+    min-height: 0;
+  }
+
+  .footer__cta {
+    padding-top: 72px;
+    padding-bottom: 56px;
+  }
+}
+
+@media (max-width: 600px) {
+  .footer__cta {
+    padding-top: 56px;
+    padding-bottom: 44px;
+  }
+
+  .footer__title {
+    margin-top: 24px;
+  }
+
+  .footer__text {
+    font-size: 15px;
+  }
+
+  .footer__bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+}
+
+/* Без анимации, если она отключена в системе */
+@media (prefers-reduced-motion: reduce) {
+  .footer--armed .footer__logo,
+  .footer--armed .footer__reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .footer--visible .footer__logo,
+  .footer--visible .footer__logo-shape--accent {
+    animation: none;
+  }
+
+  .footer--visible .footer__reveal {
+    transition: none;
+  }
+}

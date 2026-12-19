@@ -230,3 +230,136 @@
     margin-left: -4%;
   }
 }
+
+
+/* ==========================================================================
+   Анимация появления (весь сайт)
+   Hero играет при загрузке (чистый CSS), остальные блоки появляются при
+   прокрутке: их находит scripts/reveal.js и ставит класс is-revealed.
+   ========================================================================== */
+
+:root {
+  --reveal-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ----- Кадры ------------------------------------------------------------ */
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Крупные блоки (фигура): подъём, лёгкое увеличение и проявление из размытия */
+@keyframes reveal-zoom {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(24px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+/* Заголовки: косая «кисть» слева направо, как у логотипа в футере */
+@keyframes reveal-title {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(18px);
+    -webkit-mask-image: linear-gradient(100deg, #000 35%, transparent 65%);
+    mask-image: linear-gradient(100deg, #000 35%, transparent 65%);
+    -webkit-mask-size: 300% 100%;
+    mask-size: 300% 100%;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+    -webkit-mask-image: linear-gradient(100deg, #000 35%, transparent 65%);
+    mask-image: linear-gradient(100deg, #000 35%, transparent 65%);
+    -webkit-mask-size: 300% 100%;
+    mask-size: 300% 100%;
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+
+/* ----- Hero и шапка: при загрузке страницы ------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .header {
+    animation: reveal-fade 0.8s ease backwards;
+  }
+
+  .hero__eyebrow {
+    animation: reveal-up 0.9s var(--reveal-ease) 0.1s backwards;
+  }
+
+  .hero__title {
+    animation: reveal-title 1.2s var(--reveal-ease) 0.2s backwards;
+  }
+
+  .hero__text {
+    animation: reveal-up 0.9s var(--reveal-ease) 0.4s backwards;
+  }
+
+  .hero__actions {
+    animation: reveal-up 0.9s var(--reveal-ease) 0.55s backwards;
+  }
+
+  .hero__stats {
+    animation: reveal-up 0.9s var(--reveal-ease) 0.7s backwards;
+  }
+
+  .visual__stage {
+    animation: reveal-zoom 1.3s var(--reveal-ease) 0.25s backwards;
+  }
+}
+
+/* ----- Остальные блоки: при прокрутке ----------------------------------- */
+
+/* Скрыто до появления. Класс reveal-ready ставит JS, без него всё видно */
+.reveal-ready [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+}
+
+.reveal-ready [data-reveal].is-revealed {
+  animation: reveal-up 0.9s var(--reveal-ease) var(--reveal-delay, 0s) backwards;
+}
+
+.reveal-ready [data-reveal="fade"].is-revealed {
+  animation-name: reveal-fade;
+}
+
+.reveal-ready [data-reveal="zoom"].is-revealed {
+  animation-name: reveal-zoom;
+}
+
+.reveal-ready [data-reveal="title"].is-revealed {
+  animation-name: reveal-title;
+  animation-duration: 1.2s;
+}
